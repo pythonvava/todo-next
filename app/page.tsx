@@ -6,11 +6,22 @@ interface Todo {
   id: number;
   text: string;
   completed: boolean;
+  createdAt: Date;
+  dueDate: Date | null;
 }
 
 export default function Home() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [inputValue, setInputValue] = useState('');
+  const [dueDate, setDueDate] = useState('');
+
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString('ja-JP', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+  };
 
   const addTodo = () => {
     if (inputValue.trim() === '') return;
@@ -19,10 +30,13 @@ export default function Home() {
       id: Date.now(),
       text: inputValue,
       completed: false,
+      createdAt: new Date(),
+      dueDate: dueDate ? new Date(dueDate) : null,
     };
 
     setTodos([...todos, newTodo]);
     setInputValue('');
+    setDueDate('');
   };
 
   const toggleTodo = (id: number) => {
@@ -51,21 +65,29 @@ export default function Home() {
             TODOリスト
           </h1>
 
-          <div className="flex gap-2 mb-6">
+          <div className="space-y-3 mb-6">
             <input
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="新しいタスクを入力..."
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-            <button
-              onClick={addTodo}
-              className="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium"
-            >
-              追加
-            </button>
+            <div className="flex gap-2">
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                onClick={addTodo}
+                className="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium"
+              >
+                追加
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -77,23 +99,31 @@ export default function Home() {
               todos.map((todo) => (
                 <div
                   key={todo.id}
-                  className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                 >
                   <input
                     type="checkbox"
                     checked={todo.completed}
                     onChange={() => toggleTodo(todo.id)}
-                    className="w-5 h-5 text-blue-500 rounded focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                    className="w-5 h-5 mt-1 text-blue-500 rounded focus:ring-2 focus:ring-blue-500 cursor-pointer"
                   />
-                  <span
-                    className={`flex-1 ${
-                      todo.completed
-                        ? 'line-through text-gray-400'
-                        : 'text-gray-800'
-                    }`}
-                  >
-                    {todo.text}
-                  </span>
+                  <div className="flex-1">
+                    <span
+                      className={`block ${
+                        todo.completed
+                          ? 'line-through text-gray-400'
+                          : 'text-gray-800'
+                      }`}
+                    >
+                      {todo.text}
+                    </span>
+                    <div className="flex gap-4 mt-2 text-xs text-gray-500">
+                      <span>入力日: {formatDate(todo.createdAt)}</span>
+                      {todo.dueDate && (
+                        <span>締切日: {formatDate(todo.dueDate)}</span>
+                      )}
+                    </div>
+                  </div>
                   <button
                     onClick={() => deleteTodo(todo.id)}
                     className="px-4 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors text-sm"
